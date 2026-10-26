@@ -17,13 +17,15 @@
  * @file neural_layer_args.h
  * @author Richard Preen <rpreen@gmail.com>
  * @copyright The Authors.
- * @date 2020--2022.
+ * @date 2020--2026.
  * @brief Functions operating on neural network arguments/constants.
  */
 
 #pragma once
 
 #include "utils.h"
+
+enum status { LARG_OK = 0, LARG_ERROR = 1 }; //!< status codes
 
 /**
  * @brief Parameters for initialising a neural network layer.
@@ -48,13 +50,15 @@ struct ArgsLayer {
     double decay; //!< Weight decay for gradient descent
     double probability; //!< Usage depends on layer implementation
     double scale; //!< Usage depends on layer implementation
-    _Bool evolve_weights; //!< Ability to evolve weights
-    _Bool evolve_neurons; //!< Ability to evolve number of units
-    _Bool evolve_functions; //!< Ability to evolve activation function
-    _Bool evolve_eta; //!< Ability to evolve gradient descent rate
-    _Bool evolve_connect; //!< Ability to evolve weight connectivity
-    _Bool sgd_weights; //!< Ability to update weights with gradient descent
+    bool evolve_weights; //!< Ability to evolve weights
+    bool evolve_neurons; //!< Ability to evolve number of units
+    bool evolve_functions; //!< Ability to evolve activation function
+    bool evolve_eta; //!< Ability to evolve gradient descent rate
+    bool evolve_connect; //!< Ability to evolve weight connectivity
+    bool sgd_weights; //!< Ability to update weights with gradient descent
     struct ArgsLayer *next; //!< Next layer parameters
+    char err_msg[256]; //!< Error message
+    int status; //!< First error that occurred, LARG_OK otherwise
 };
 
 void

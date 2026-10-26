@@ -17,7 +17,7 @@
  * @file pa.h
  * @author Richard Preen <rpreen@gmail.com>
  * @copyright The Authors.
- * @date 2015--2020.
+ * @date 2015--2026.
  * @brief Prediction array functions.
  */
 
@@ -32,7 +32,7 @@ double
 pa_best_val(const struct XCSF *xcsf);
 
 double
-pa_val(const struct XCSF *xcsf, const int action);
+pa_val(struct XCSF *xcsf, const int action);
 
 int
 pa_best_action(const struct XCSF *xcsf);

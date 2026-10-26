@@ -17,22 +17,32 @@
  * @file neural_layer_args.c
  * @author Richard Preen <rpreen@gmail.com>
  * @copyright The Authors.
- * @date 2020--2023.
+ * @date 2020--2026.
  * @brief Functions operating on neural network arguments/constants.
  */
 
+#include "neural_layer_args.h"
 #include "neural_activations.h"
-#include "neural_layer_avgpool.h"
 #include "neural_layer_connected.h"
-#include "neural_layer_convolutional.h"
-#include "neural_layer_dropout.h"
-#include "neural_layer_lstm.h"
-#include "neural_layer_maxpool.h"
-#include "neural_layer_noise.h"
-#include "neural_layer_recurrent.h"
-#include "neural_layer_softmax.h"
-#include "neural_layer_upsample.h"
-#include "utils.h"
+#include <stdarg.h>
+
+static void
+layer_args_set_error(struct ArgsLayer *args, const enum status code,
+                     const char *fmt, ...)
+{
+#ifdef PARALLEL
+    #pragma omp critical(layer_args_error)
+#endif
+    {
+        if (args->status == LARG_OK) { // first error wins
+            args->status = code;
+            va_list vargs;
+            va_start(vargs, fmt);
+            vsnprintf(args->err_msg, sizeof(args->err_msg), fmt, vargs);
+            va_end(vargs);
+        }
+    }
+}
 
 /**
  * @brief Sets layer parameters to default values.
@@ -67,6 +77,8 @@ layer_args_init(struct ArgsLayer *args)
     args->evolve_connect = false;
     args->sgd_weights = false;
     args->next = NULL;
+    args->status = LARG_OK;
+    args->err_msg[0] = '\0';
 }
 
 /**
@@ -103,6 +115,8 @@ layer_args_copy(const struct ArgsLayer *src)
     new->evolve_connect = src->evolve_connect;
     new->sgd_weights = src->sgd_weights;
     new->next = NULL;
+    new->status = LARG_OK;
+    new->err_msg[0] = '\0';
     return new;
 }
 
@@ -430,6 +444,10 @@ layer_args_json_import(struct ArgsLayer *args, cJSON *json)
         }
         if (strncmp(iter->string, "n_init\0", 7) == 0 && cJSON_IsNumber(iter)) {
             args->n_init = iter->valueint;
+            if (args->n_init < 1) {
+                layer_args_set_error(args, LARG_ERROR, "Error: n_init < 1");
+                return NULL;
+            }
             continue;
         }
         if (layer_args_json_import_evo(args, iter)) {
@@ -475,20 +493,21 @@ layer_args_validate_inputs(struct ArgsLayer *arg)
     }
     if (layer_receives_images(arg->type)) {
         if (arg->channels < 1) {
-            printf("Error: input channels < 1\n");
-            exit(EXIT_FAILURE);
+            layer_args_set_error(arg, LARG_ERROR,
+                                 "Error: input channels < 1\n");
+            return;
         }
         if (arg->height < 1) {
-            printf("Error: input height < 1\n");
-            exit(EXIT_FAILURE);
+            layer_args_set_error(arg, LARG_ERROR, "Error: input height < 1\n");
+            return;
         }
         if (arg->width < 1) {
-            printf("Error: input width < 1\n");
-            exit(EXIT_FAILURE);
+            layer_args_set_error(arg, LARG_ERROR, "Error: input width < 1\n");
+            return;
         }
     } else if (arg->n_inputs < 1) {
-        printf("Error: number of inputs < 1\n");
-        exit(EXIT_FAILURE);
+        layer_args_set_error(arg, LARG_ERROR, "Error: number of inputs < 1\n");
+        return;
     }
 }
 
@@ -501,14 +520,22 @@ layer_args_validate(struct ArgsLayer *args)
 {
     struct ArgsLayer *arg = args;
     if (arg == NULL) {
-        printf("Error: empty layer argument list\n");
-        exit(EXIT_FAILURE);
+        layer_args_set_error(arg, LARG_ERROR,
+                             "Error: empty layer argument list\n");
+        return;
     }
+
     layer_args_validate_inputs(arg);
+    if (arg->status != LARG_OK) {
+        return;
+    }
+
     do {
         if (arg->evolve_neurons && arg->max_neuron_grow < 1) {
-            printf("Error: evolving neurons but max_neuron_grow < 1\n");
-            exit(EXIT_FAILURE);
+            layer_args_set_error(
+                arg, LARG_ERROR,
+                "Error: evolving neurons but max_neuron_grow < 1\n");
+            return;
         }
         if (arg->n_max < arg->n_init) {
             arg->n_max = arg->n_init;
