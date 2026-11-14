@@ -82,6 +82,7 @@ class XCS
     {
         reset();
         xcsf_init(&xcs);
+        check_status(&xcs);
     }
 
     /**
@@ -93,6 +94,7 @@ class XCS
         reset();
         set_params(kwargs);
         xcsf_init(&xcs);
+        check_status(&xcs);
     }
 
     /**
@@ -130,7 +132,9 @@ class XCS
     size_t
     save(const char *filename)
     {
-        return xcsf_save(&xcs, filename);
+        const size_t s = xcsf_save(&xcs, filename);
+        check_status(&xcs);
+        return s;
     }
 
     /**
@@ -141,7 +145,8 @@ class XCS
     size_t
     load(const char *filename)
     {
-        size_t s = xcsf_load(&xcs, filename);
+        const size_t s = xcsf_load(&xcs, filename);
+        check_status(&xcs);
         update_params();
         return s;
     }
@@ -153,6 +158,7 @@ class XCS
     store(void)
     {
         xcsf_store_pset(&xcs);
+        check_status(&xcs);
     }
 
     /**
@@ -162,6 +168,7 @@ class XCS
     retrieve(void)
     {
         xcsf_retrieve_pset(&xcs);
+        check_status(&xcs);
     }
 
     /**
@@ -171,6 +178,7 @@ class XCS
     print_params(void)
     {
         param_print(&xcs);
+        check_status(&xcs);
     }
 
     /**
@@ -181,6 +189,7 @@ class XCS
     pred_expand(void)
     {
         xcsf_pred_expand(&xcs);
+        check_status(&xcs);
     }
 
     /**
@@ -192,6 +201,7 @@ class XCS
     ae_to_classifier(const int y_dim, const int n_del)
     {
         xcsf_ae_to_classifier(&xcs, y_dim, n_del);
+        check_status(&xcs);
     }
 
     /**
@@ -204,6 +214,7 @@ class XCS
     print_pset(const bool condition, const bool action, const bool prediction)
     {
         xcsf_print_pset(&xcs, condition, action, prediction);
+        check_status(&xcs);
     }
 
     /* Reinforcement learning */
@@ -231,7 +242,9 @@ class XCS
             throw std::invalid_argument(error.str());
         }
         state = (double *) buf.ptr;
-        return xcs_rl_fit(&xcs, state, action, reward);
+        const double e = xcs_rl_fit(&xcs, state, action, reward);
+        check_status(&xcs);
+        return e;
     }
 
     /**
@@ -241,6 +254,7 @@ class XCS
     init_trial(void)
     {
         xcs_rl_init_trial(&xcs);
+        check_status(&xcs);
     }
 
     /**
@@ -250,6 +264,7 @@ class XCS
     end_trial(void)
     {
         xcs_rl_end_trial(&xcs);
+        check_status(&xcs);
     }
 
     /**
@@ -259,6 +274,7 @@ class XCS
     init_step(void)
     {
         xcs_rl_init_step(&xcs);
+        check_status(&xcs);
     }
 
     /**
@@ -268,6 +284,7 @@ class XCS
     end_step(void)
     {
         xcs_rl_end_step(&xcs, state, action, payoff);
+        check_status(&xcs);
     }
 
     /**
@@ -289,6 +306,7 @@ class XCS
         state = (double *) buf.ptr;
         param_set_explore(&xcs, explore);
         action = xcs_rl_decision(&xcs, state);
+        check_status(&xcs);
         return action;
     }
 
@@ -303,6 +321,7 @@ class XCS
     {
         payoff = reward;
         xcs_rl_update(&xcs, state, action, payoff, done);
+        check_status(&xcs);
     }
 
     /**
@@ -316,7 +335,9 @@ class XCS
     error(const double reward, const bool done, const double max_p)
     {
         payoff = reward;
-        return xcs_rl_error(&xcs, action, payoff, done, max_p);
+        const double e = xcs_rl_error(&xcs, action, payoff, done, max_p);
+        check_status(&xcs);
+        return e;
     }
 
     /* Supervised learning */
@@ -505,6 +526,7 @@ class XCS
         if (!warm_start) { // re-initialise XCSF as necessary
             xcsf_free(&xcs);
             xcsf_init(&xcs);
+            check_status(&xcs);
         }
         load_input(train_data, X_train, y_train);
         load_validation_data(kwargs);
@@ -520,9 +542,11 @@ class XCS
             const int start = i * n_trials;
             const double train_error = xcs_supervised_fit(
                 &xcs, train_data, NULL, shuffle, start, n_trials);
+            check_status(&xcs);
             double val_error = 0;
             if (val_data != NULL) {
                 val_error = xcs_supervised_score(&xcs, val_data, xcs.cover);
+                check_status(&xcs);
             }
             update_metrics(train_error, val_error, n_trials);
             if (verbose) {
@@ -610,6 +634,7 @@ class XCS
             (double *) malloc(sizeof(double) * n_samples * xcs.pa_size);
         set_cover(cover);
         xcs_supervised_predict(&xcs, input, output, n_samples, xcs.cover);
+        check_status(&xcs);
         return py::array_t<double>(
             std::vector<ptrdiff_t>{ n_samples, xcs.pa_size }, output);
     }
@@ -629,10 +654,16 @@ class XCS
     {
         set_cover(cover);
         load_input(test_data, X, Y);
+
+        double score = 0;
         if (N > 1) {
-            return xcs_supervised_score_n(&xcs, test_data, N, xcs.cover);
+            score = xcs_supervised_score_n(&xcs, test_data, N, xcs.cover);
+        } else {
+            score = xcs_supervised_score(&xcs, test_data, xcs.cover);
         }
-        return xcs_supervised_score(&xcs, test_data, xcs.cover);
+
+        check_status(&xcs);
+        return score;
     }
 
     /**
@@ -641,11 +672,12 @@ class XCS
      * @return The pickled XCSF.
      */
     py::bytes
-    serialize() const
+    serialize()
     {
         // Write XCSF to a temporary binary file
         const char *filename = "_tmp_pickle.bin";
         xcsf_save(&xcs, filename);
+        check_status(&xcs);
         // Read the binary file into bytes
         std::ifstream file(filename, std::ios::binary);
         std::string state((std::istreambuf_iterator<char>(file)),
@@ -677,6 +709,7 @@ class XCS
         XCS xcs = XCS();
         // Load XCSF
         xcsf_load(&xcs.xcs, filename);
+        check_status(&xcs.xcs);
         // Update object params
         xcs.update_params();
         // Delete the temporary file
@@ -814,11 +847,13 @@ class XCS
     std::string
     json_export(const bool condition, const bool action, const bool prediction)
     {
+        std::string json_str = "null";
         if (xcs.pset.list != NULL) {
-            return clset_json_export(&xcs, &xcs.pset, condition, action,
-                                     prediction);
+            json_str = clset_json_export(&xcs, &xcs.pset, condition, action,
+                                         prediction);
         }
-        return "null";
+        check_status(&xcs);
+        return json_str;
     }
 
     /**
@@ -880,10 +915,6 @@ class XCS
     set_params(py::kwargs kwargs)
     {
         py::dict kwargs_dict(kwargs);
-        // update external params dict
-        for (const auto &item : kwargs_dict) {
-            params[item.first] = item.second;
-        }
         // map None types
         if (kwargs_dict.contains("random_state")) {
             py::object rs = kwargs["random_state"];
@@ -895,8 +926,12 @@ class XCS
         py::module_ json_module = py::module_::import("json");
         py::object json_dumps = json_module.attr("dumps")(kwargs_dict);
         std::string json_str = json_dumps.cast<std::string>();
-        const char *json_params = json_str.c_str();
-        param_json_import(&xcs, json_params);
+        param_json_import(&xcs, json_str.c_str());
+        check_status(&xcs); // throws exception for invalid inputs
+        // update external params dict
+        for (const auto &item : kwargs) {
+            params[item.first] = item.second;
+        }
         return *this;
     }
 
@@ -908,6 +943,8 @@ class XCS
     internal_params()
     {
         char *json_str = param_json_export(&xcs);
+        check_status(&xcs);
+
         py::module_ json_module = py::module_::import("json");
         py::dict internal_params = json_module.attr("loads")(json_str);
         free(json_str);
@@ -925,9 +962,10 @@ class XCS
         py::object json_dumps = json_module.attr("dumps")(classifier);
         std::string json_str = json_dumps.cast<std::string>();
         cJSON *json = cJSON_Parse(json_str.c_str());
-        utils_json_parse_check(json);
+        param_json_parse_check(&xcs, json);
         clset_json_insert_cl(&xcs, json);
         cJSON_Delete(json);
+        check_status(&xcs);
     }
 
     /**
@@ -938,6 +976,7 @@ class XCS
     json_insert(const std::string &json_str)
     {
         clset_json_insert(&xcs, json_str.c_str());
+        check_status(&xcs);
     }
 
     /**
@@ -968,6 +1007,7 @@ class XCS
         std::stringstream buffer;
         buffer << infile.rdbuf();
         json_insert(buffer.str());
+        check_status(&xcs);
     }
 };
 
@@ -1141,6 +1181,6 @@ PYBIND11_MODULE(xcsf, m)
              py::arg("condition") = true, py::arg("action") = true,
              py::arg("prediction") = true)
         .def(py::pickle(
-            [](const XCS &obj) { return obj.serialize(); },
+            [](XCS &obj) { return obj.serialize(); },
             [](const py::bytes &state) { return XCS::deserialize(state); }));
 }

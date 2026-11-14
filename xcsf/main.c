@@ -17,16 +17,13 @@
  * @file main.c
  * @author Richard Preen <rpreen@gmail.com>
  * @copyright The Authors.
- * @date 2015--2024.
+ * @date 2015--2026.
  * @brief Main function for stand-alone binary execution.
  */
 
-#include "clset.h"
 #include "config.h"
 #include "env_csv.h"
-#include "pa.h"
 #include "param.h"
-#include "utils.h"
 #include "xcs_rl.h"
 #include "xcs_supervised.h"
 #include "xcsf.h"
@@ -39,19 +36,28 @@ main(int argc, char **argv)
         printf("problem{.csv|size|maze} [config.json] [xcs.bin]\n");
         exit(EXIT_FAILURE);
     }
+
     struct XCSF *xcsf = malloc(sizeof(struct XCSF));
+
     env_init(xcsf, argv); // initialise environment and default parameters
+
     if (argc > 3) { // load parameter config
         config_read(xcsf, argv[3]);
     } else {
         config_read(xcsf, "default.json");
     }
+    xcsf_check_status(xcsf);
+
     xcsf_init(xcsf); // initialise XCSF
+
     if (argc == 5) { // reload state of a previous experiment
         const size_t s = xcsf_load(xcsf, argv[4]);
+        xcsf_check_status(xcsf);
         printf("XCSF loaded: %d elements\n", (int) s);
     }
+
     param_print(xcsf); // print parameters used
+
     if (strcmp(argv[1], "csv") == 0) { // supervised regression - csv file
         const struct EnvCSV *env = xcsf->env;
         xcs_supervised_fit(xcsf, env->train_data, env->test_data, true, 0,
@@ -59,6 +65,8 @@ main(int argc, char **argv)
     } else { // reinforcement learning - maze or mux
         xcs_rl_exp(xcsf);
     }
+    xcsf_check_status(xcsf);
+
     env_free(xcsf); // clean up
     xcsf_free(xcsf);
     param_free(xcsf);

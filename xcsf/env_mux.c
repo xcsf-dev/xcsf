@@ -17,7 +17,7 @@
  * @file env_mux.c
  * @author Richard Preen <rpreen@gmail.com>
  * @copyright The Authors.
- * @date 2015--2020.
+ * @date 2015--2026.
  * @brief The real multiplexer problem environment.
  *
  * @details Generates random real vectors of length k+pow(2,k) where the
@@ -32,7 +32,7 @@
 #include "param.h"
 #include "utils.h"
 
-#define MAX_PAYOFF (1.) //!< Payoff provided for making a correct classification
+#define MAX_PAYOFF 1.0 //!< Payoff provided for making a correct classification
 
 /**
  * @brief Initialises a real multiplexer environment of specified length.

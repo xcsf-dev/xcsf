@@ -17,7 +17,7 @@
  * @file pa.c
  * @author Richard Preen <rpreen@gmail.com>
  * @copyright The Authors.
- * @date 2015--2023.
+ * @date 2015--2026.
  * @brief Prediction array functions.
  */
 
@@ -175,13 +175,16 @@ pa_best_val(const struct XCSF *xcsf)
  * @return The value of the action in the prediction array.
  */
 double
-pa_val(const struct XCSF *xcsf, const int action)
+pa_val(struct XCSF *xcsf, const int action)
 {
+    double val = 0;
     if (action < 0 || action >= xcsf->n_actions) {
-        printf("pa_val() error: invalid action specified: %d\n", action);
-        exit(EXIT_FAILURE);
+        xcsf_set_error(xcsf, STATUS_ERROR, "pa_val(): invalid action: %d\n",
+                       action);
+    } else {
+        val = xcsf->pa[action];
     }
-    return xcsf->pa[action];
+    return val;
 }
 
 /**

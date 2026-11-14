@@ -17,7 +17,7 @@
  * @file dgp.h
  * @author Richard Preen <rpreen@gmail.com>
  * @copyright The Authors.
- * @date 2016--2022.
+ * @date 2016--2026.
  * @brief An implementation of dynamical GP graphs with fuzzy activations.
  */
 
@@ -25,6 +25,7 @@
 
 #include "xcsf.h"
 
+//
 /**
  * @brief Parameters for initialising DGP graphs.
  */

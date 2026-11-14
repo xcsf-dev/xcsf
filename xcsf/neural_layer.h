@@ -17,7 +17,7 @@
  * @file neural_layer.h
  * @author Richard Preen <rpreen@gmail.com>
  * @copyright The Authors.
- * @date 2016--2024.
+ * @date 2016--2026.
  * @brief Interface for neural network layers.
  */
 
@@ -26,46 +26,46 @@
 #include "neural.h"
 #include "neural_layer_args.h"
 
-#define CONNECTED (0) //!< Layer type connected
-#define DROPOUT (1) //!< Layer type dropout
-#define NOISE (2) //!< Layer type noise
-#define SOFTMAX (3) //!< Layer type softmax
-#define RECURRENT (4) //!< Layer type recurrent
-#define LSTM (5) //!< Layer type LSTM
-#define MAXPOOL (6) //!< Layer type maxpooling
-#define CONVOLUTIONAL (7) //!< Layer type convolutional
-#define AVGPOOL (8) //!< Layer type average pooling
-#define UPSAMPLE (9) //!< Layer type upsample
+#define CONNECTED 0 //!< Layer type connected
+#define DROPOUT 1 //!< Layer type dropout
+#define NOISE 2 //!< Layer type noise
+#define SOFTMAX 3 //!< Layer type softmax
+#define RECURRENT 4 //!< Layer type recurrent
+#define LSTM 5 //!< Layer type LSTM
+#define MAXPOOL 6 //!< Layer type maxpooling
+#define CONVOLUTIONAL 7 //!< Layer type convolutional
+#define AVGPOOL 8 //!< Layer type average pooling
+#define UPSAMPLE 9 //!< Layer type upsample
 
-#define STRING_CONNECTED ("connected\0") //!< Connected
-#define STRING_DROPOUT ("dropout\0") //!< Dropout
-#define STRING_NOISE ("noise\0") //!< Noise
-#define STRING_SOFTMAX ("softmax\0") //!< Softmax
-#define STRING_RECURRENT ("recurrent\0") //!< Recurrent
-#define STRING_LSTM ("lstm\0") //!< LSTM
-#define STRING_MAXPOOL ("maxpool\0") //!< Maxpool
-#define STRING_CONVOLUTIONAL ("convolutional\0") //!< Convolutional
-#define STRING_AVGPOOL ("avgpool\0") //!< Avgpool
-#define STRING_UPSAMPLE ("upsample\0") //!< Upsample
+#define STRING_CONNECTED "connected\0" //!< Connected
+#define STRING_DROPOUT "dropout\0" //!< Dropout
+#define STRING_NOISE "noise\0" //!< Noise
+#define STRING_SOFTMAX "softmax\0" //!< Softmax
+#define STRING_RECURRENT "recurrent\0" //!< Recurrent
+#define STRING_LSTM "lstm\0" //!< LSTM
+#define STRING_MAXPOOL "maxpool\0" //!< Maxpool
+#define STRING_CONVOLUTIONAL "convolutional\0" //!< Convolutional
+#define STRING_AVGPOOL "avgpool\0" //!< Avgpool
+#define STRING_UPSAMPLE "upsample\0" //!< Upsample
 
-#define LAYER_EVOLVE_WEIGHTS (1 << 0) //!< Layer may evolve weights
-#define LAYER_EVOLVE_NEURONS (1 << 1) //!< Layer may evolve neurons
-#define LAYER_EVOLVE_FUNCTIONS (1 << 2) //!< Layer may evolve functions
-#define LAYER_SGD_WEIGHTS (1 << 3) //!< Layer may perform gradient descent
-#define LAYER_EVOLVE_ETA (1 << 4) //!< Layer may evolve rate of gradient descent
-#define LAYER_EVOLVE_CONNECT (1 << 5) //!< Layer may evolve connectivity
+#define LAYER_EVOLVE_WEIGHTS 1 << 0 //!< Layer may evolve weights
+#define LAYER_EVOLVE_NEURONS 1 << 1 //!< Layer may evolve neurons
+#define LAYER_EVOLVE_FUNCTIONS 1 << 2 //!< Layer may evolve functions
+#define LAYER_SGD_WEIGHTS 1 << 3 //!< Layer may perform gradient descent
+#define LAYER_EVOLVE_ETA 1 << 4 //!< Layer may evolve rate of gradient descent
+#define LAYER_EVOLVE_CONNECT 1 << 5 //!< Layer may evolve connectivity
 
-#define NEURON_MIN (-100) //!< Minimum neuron state
-#define NEURON_MAX (100) //!< Maximum neuron state
-#define WEIGHT_MIN (-10) //!< Minimum value of a weight or bias
-#define WEIGHT_MAX (10) //!< Maximum value of a weight or bias
-#define N_WEIGHTS_MAX (20000000) //!< Maximum number of weights per layer
-#define N_INPUTS_MAX (2000000) //!< Maximum number of inputs per layer
-#define N_OUTPUTS_MAX (2000000) //!< Maximum number of outputs per layer
+#define NEURON_MIN -100 //!< Minimum neuron state
+#define NEURON_MAX 100 //!< Maximum neuron state
+#define WEIGHT_MIN -10 //!< Minimum value of a weight or bias
+#define WEIGHT_MAX 10 //!< Maximum value of a weight or bias
+#define N_WEIGHTS_MAX 20000000 //!< Maximum number of weights per layer
+#define N_INPUTS_MAX 2000000 //!< Maximum number of inputs per layer
+#define N_OUTPUTS_MAX 2000000 //!< Maximum number of outputs per layer
 
-#define WEIGHT_SD_INIT (0.1) //!< Std dev of Gaussian for weight initialisation
-#define WEIGHT_SD (0.1) //!< Std dev of Gaussian for weight resizing
-#define WEIGHT_SD_RAND (1.0) //!< Std dev of Gaussian for weight randomising
+#define WEIGHT_SD_INIT 0.1 //!< Std dev of Gaussian for weight initialisation
+#define WEIGHT_SD 0.1 //!< Std dev of Gaussian for weight resizing
+#define WEIGHT_SD_RAND 1.0 //!< Std dev of Gaussian for weight randomising
 
 /**
  * @brief Neural network layer data structure.
