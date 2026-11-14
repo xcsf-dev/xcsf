@@ -17,17 +17,17 @@
  * @file env_csv.c
  * @author Richard Preen <rpreen@gmail.com>
  * @copyright The Authors.
- * @date 2015--2020.
+ * @date 2015--2026.
  * @brief CSV input file handling functions.
  */
 
 #include "env_csv.h"
 #include "param.h"
 
-#define MAX_ROWS (100000) //!< Maximum number of instances
-#define MAX_COLS (200) //!< Maximum line length
-#define MAX_NAME (200) //!< Maximum file name length
-#define DELIM (",") //!< File delimiter
+#define MAX_ROWS 100000 //!< Maximum number of instances
+#define MAX_COLS 200 //!< Maximum line length
+#define MAX_NAME 200 //!< Maximum file name length
+#define DELIM "," //!< File delimiter
 
 /**
  * @brief Returns the number of samples in a csv file.

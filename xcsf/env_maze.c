@@ -17,7 +17,7 @@
  * @file env_maze.c
  * @author Richard Preen <rpreen@gmail.com>
  * @copyright The Authors.
- * @date 2015--2020.
+ * @date 2015--2026.
  * @brief The discrete maze problem environment module.
  *
  * @details Reads in the chosen maze from a file where each entry specifies a
@@ -52,7 +52,7 @@
 #include "param.h"
 #include "utils.h"
 
-#define MAX_PAYOFF (1.) //!< The payoff provided at a food position
+#define MAX_PAYOFF 1.0 //!< The payoff provided at a food position
 
 /**
  * @brief Maze x-axis moves.
